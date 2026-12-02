@@ -262,6 +262,24 @@ The test suite validates:
 
 ---
 
+## Computational Acoustics Engine (`acoustics/`)
+
+The repository now includes a modular, venue-agnostic room and 3D geometric acoustics package (`acoustics/`) with explicit methodology provenance (`DIFFUSE_FIELD_ANALYTICAL` vs `PURE_PYTHON_3D_RAY_TRACING` vs `PACHYDERM_3D_SIMULATION`):
+
+- **Analytical Solvers & Material Catalog (`models.py`, `materials.py`, `formulas.py`):** 8-octave-band (`63–8000 Hz`) architectural material & treatment catalog with confidence ratings, Sabine, Norris-Eyring, and Millington-Sette `T60`, air attenuation (`4mV`), Room Constant, Critical Distance, Peutz `%ALcons`, ANSI S12.2 NC rating, A/C/Z weighting, and `-15%` provisional material sensitivity analysis.
+- **ISO 3382-1 Metrics & Pachyderm `2.7.1.0` Parity (`metrics.py`, `pachyderm_bridge.py`):** Pure-Python Schroeder backward integration, `T20`, `T30`, `EDT`, `C50`, `C80`, `D50`, and IEC 60268-16 MTF `STI` validated against native `Pachyderm_Acoustic_Universal.dll` (`AcousticalMath`) via CoreCLR `pythonnet`.
+- **Genuine 3D BVH Ray Tracer & Sightline Bridge (`geometry.py`, `raytracer.py`, `electroacoustics.py`, `sightline_bridge.py`):** Triangle-mesh BVH ray tracing, direct-path occlusion testing, exact 1st-order Image-Source reflections, Haas delay-ring PA alignment, and duck-typed integration with `SightlineScenePlan` seating bowls.
+- **Live Rhino 9, Pachyderm & Grasshopper Integration (`rhino_manifest.py`, `rhino_sync.py`, `rhino_runners/`, `grasshopper.py`):** Idempotent live Rhino synchronization (meshes, sources, receivers, reflection paths, vertex-colored heatmap meshes), Rhino Brep/Mesh ingestion, live Pachyderm `Polygon_Scene` + `Direct_Sound` + `SplitRayTracer` simulation, offline `.3dm` export, and venue-agnostic GhPython script generation.
+
+Run the Acoustics test suite (`RUN_LIVE_RHINO_TESTS=1` enables live Rhino 9 + Pachyderm 2.7.1.0 tests):
+
+```bash
+python -m unittest discover -s tests -p "test_acoustics_*.py" -v
+python examples/run_acoustics_3d_demo.py --live-rhino
+```
+
+---
+
 ## Repository Structure
 
 ```text
@@ -278,11 +296,15 @@ rhino-ai-mcp/
 ├── test_backend.py          # Comprehensive test suite (13/13 passing)
 ├── test_connection.py       # Quick bridge connection check
 ├── test_rhino_exec.py       # Python execution verification script
+├── acoustics/               # Analytical, 3D ray-tracing & Pachyderm acoustics engine
+│   └── rhino_runners/       # Dual-runtime (IronPython 2.7 / CPython 3.13) Rhino runners
+├── tests/                   # Automated acoustics unit, parity & integration tests
 ├── examples/                # Ready-to-run Python examples
 │   ├── 01_check_connection.py
 │   ├── 02_create_geometry.py
 │   ├── 03_query_objects_and_layers.py
-│   └── 04_run_rhino_python.py
+│   ├── 04_run_rhino_python.py
+│   └── run_acoustics_3d_demo.py
 └── mcp_schemas/             # Tool definitions and documentation
 ```
 
