@@ -7,6 +7,7 @@ import sys
 import json
 import urllib.request
 import urllib.error
+import urllib.parse
 from typing import Any, Dict, List, Optional
 
 DEFAULT_BRIDGE_URL = "http://127.0.0.1:9888"
@@ -82,7 +83,6 @@ class RhinoClient:
         limit: int = 500
     ) -> Dict[str, Any]:
         """Query objects in the document with optional filters."""
-        import urllib.parse
         params = {
             "layer": layer,
             "type": type,

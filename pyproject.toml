@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rhino-ai-mcp"
-version = "1.0.0"
-description = "General-purpose AI Model Context Protocol (MCP) server & live bridge for Rhinoceros 3D (Rhino 8 & 9)"
+version = "1.1.0"
+description = "General-purpose AI Model Context Protocol (MCP) server, live Rhino 8/9 bridge, and Arena Sightline Design Engine"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -35,6 +35,17 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Interface Engine/Protocol Translator",
 ]
 
+[project.optional-dependencies]
+sightline = [
+    "rhino3dm>=8.0.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "pillow>=10.0.0",
+    "PyYAML>=6.0",
+    "reportlab>=4.0.0",
+    "pypdf>=4.0.0",
+]
+
 [project.scripts]
 rhino-mcp = "mcp_server:main"
 rhino-cli = "rhino_client:main"
@@ -46,7 +57,7 @@ Issues = "https://github.com/Ziad-Amr1/rhino-ai-mcp/issues"
 
 [tool.setuptools]
 py-modules = ["mcp_server", "rhino_bridge", "rhino_client", "run_backend"]
-packages = ["mcp_schemas"]
+packages = ["mcp_schemas", "sightline", "sightline.rhino_runners"]
 
 [tool.setuptools.package-data]
 mcp_schemas = ["*.json", "*.md"]

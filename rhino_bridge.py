@@ -26,9 +26,9 @@ try:
 except ImportError:
     import Queue as queue
 
-try:
+if sys.version_info[0] >= 3:
     from io import StringIO
-except ImportError:
+else:
     from StringIO import StringIO
 
 # Rhino namespaces (available when running inside Rhino)
@@ -219,8 +219,8 @@ def get_doc_summary():
             "active_view": view_name
         },
         "counts": {
-            "total_objects": doc.Objects.Count,
-            "selected_objects": len(doc.Objects.GetSelectedObjects(False, False)),
+            "total_objects": sum(1 for obj in doc.Objects if not obj.IsDeleted),
+            "selected_objects": sum(1 for _ in doc.Objects.GetSelectedObjects(False, False)),
             "layers": doc.Layers.Count,
             "materials": doc.Materials.Count
         }
@@ -450,7 +450,7 @@ def create_primitive_geometry(geom_type, params):
     if not IN_RHINO:
         import uuid
         new_id = str(uuid.uuid4())
-        name = f"Mock_{geom_type.capitalize()}_{len(MOCK_OBJECTS) + 1}"
+        name = "Mock_{}_{}".format(geom_type.capitalize(), len(MOCK_OBJECTS) + 1)
         MOCK_OBJECTS.append({
             "id": new_id,
             "name": name,
@@ -541,6 +541,7 @@ def capture_viewport(output_path=None, width=1920, height=1080):
         return {"success": False, "error": "No active view to capture"}
 
     import System.Drawing
+    import System.Drawing.Imaging
     if not output_path:
         temp_dir = os.path.join(os.environ.get("TEMP", "C:\\Temp"), "RhinoScreenshots")
         if not os.path.exists(temp_dir):
@@ -550,8 +551,12 @@ def capture_viewport(output_path=None, width=1920, height=1080):
     size = System.Drawing.Size(width, height)
     view = doc.Views.ActiveView
     bitmap = view.CaptureToBitmap(size)
-    bitmap.Save(output_path, System.Drawing.Imaging.ImageFormat.Png)
-    bitmap.Dispose()
+    if bitmap is None:
+        return {"success": False, "error": "CaptureToBitmap returned None"}
+    try:
+        bitmap.Save(output_path, System.Drawing.Imaging.ImageFormat.Png)
+    finally:
+        bitmap.Dispose()
 
     return {"success": True, "file_path": output_path, "width": width, "height": height}
 
