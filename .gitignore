@@ -14,6 +14,8 @@ __pycache__/
 # Local Project Archives & Working Files (preserved locally, ignored by Git)
 project-archive/
 local-work/
+Pilot_Case_Study/
+Pilot_Case_Study_V2/
 
 # Large binary models (Rhino 3DM)
 *.3dm
